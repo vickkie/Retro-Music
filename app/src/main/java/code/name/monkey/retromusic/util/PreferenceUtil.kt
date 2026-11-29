@@ -824,7 +824,8 @@ object PreferenceUtil {
     val isCrossfadeEnabled get() = crossFadeDuration > 0
 
     val materialYou
-        get() = sharedPreferences.getBoolean(MATERIAL_YOU, VersionUtils.hasS())
+        get() = VersionUtils.hasS() &&
+            sharedPreferences.getBoolean(MATERIAL_YOU, VersionUtils.hasS())
 
     val isCustomFont
         get() = sharedPreferences.getBoolean(CUSTOM_FONT, false)
