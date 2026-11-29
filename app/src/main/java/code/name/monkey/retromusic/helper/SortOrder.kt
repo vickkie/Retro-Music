@@ -110,7 +110,6 @@ class SortOrder {
             /* Song sort order play count (Room data, sorted in Kotlin) */
             const val SONG_PLAY_COUNT = "play_count"
 
-            /* Song sort order track number */
             const val SONG_TRACK_NUMBER = (MediaStore.Audio.Media.TRACK + ", " +
                     MediaStore.Audio.Media.DEFAULT_SORT_ORDER)
         }
