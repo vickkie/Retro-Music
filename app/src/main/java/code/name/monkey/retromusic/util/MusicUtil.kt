@@ -100,7 +100,7 @@ object MusicUtil : KoinComponent {
 
     private fun createAlbumArtDir(context: Context): File {
         val albumArtDir = File(
-            if (VersionUtils.hasQ()) context.cacheDir else getExternalStorageDirectory(),
+            if (VersionUtils.hasR()) context.cacheDir else getExternalStorageDirectory(),
             "/albumthumbs/"
         )
         if (!albumArtDir.exists()) {
