@@ -58,6 +58,7 @@ class SongTagEditorActivity : AbsTagEditorActivity<ActivitySongTagEditorBinding>
 
     private var albumArtBitmap: Bitmap? = null
     private var deleteAlbumArt: Boolean = false
+    private var songAlbumId: Long = -1
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -159,14 +160,18 @@ class SongTagEditorActivity : AbsTagEditorActivity<ActivitySongTagEditorBinding>
         fieldKeyValueMap[FieldKey.COMPOSER] = binding.songComposerText.text.toString()
         writeValuesToFiles(
             fieldKeyValueMap, when {
-                deleteAlbumArt -> ArtworkInfo(id, null)
+                deleteAlbumArt -> ArtworkInfo(songAlbumId, null)
                 albumArtBitmap == null -> null
-                else -> ArtworkInfo(id, albumArtBitmap!!)
+                else -> ArtworkInfo(songAlbumId, albumArtBitmap!!)
             }
         )
     }
 
-    override fun getSongPaths(): List<String> = listOf(songRepository.song(id).data)
+    override fun getSongPaths(): List<String> {
+        val song = songRepository.song(id)
+        songAlbumId = song.albumId
+        return listOf(song.data)
+    }
 
     override fun getSongUris(): List<Uri> = listOf(MusicUtil.getSongFileUri(id))
 

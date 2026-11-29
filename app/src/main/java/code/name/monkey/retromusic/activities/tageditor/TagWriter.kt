@@ -119,10 +119,13 @@ class TagWriter {
                         e.printStackTrace()
                     }
                 }
-                if (wroteArtwork) {
-                    insertAlbumArt(context, info.artworkInfo!!.albumId, albumArtFile!!.path)
-                } else if (deletedArtwork) {
-                    deleteAlbumArt(context, info.artworkInfo!!.albumId)
+                val albumId = info.artworkInfo?.albumId ?: -1
+                if (albumId > 0) {
+                    if (wroteArtwork) {
+                        insertAlbumArt(context, albumId, albumArtFile!!.path)
+                    } else if (deletedArtwork) {
+                        deleteAlbumArt(context, albumId)
+                    }
                 }
                 scan(context, info.filePaths)
             }
@@ -213,10 +216,13 @@ class TagWriter {
                         e.printStackTrace()
                     }
                 }
-                if (wroteArtwork) {
-                    insertAlbumArt(context, info.artworkInfo!!.albumId, albumArtFile!!.path)
-                } else if (deletedArtwork) {
-                    deleteAlbumArt(context, info.artworkInfo!!.albumId)
+                val albumId = info.artworkInfo?.albumId ?: -1
+                if (albumId > 0) {
+                    if (wroteArtwork) {
+                        insertAlbumArt(context, albumId, albumArtFile!!.path)
+                    } else if (deletedArtwork) {
+                        deleteAlbumArt(context, albumId)
+                    }
                 }
                 cacheFiles
             }
