@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "RetroMusicPlayer",
+  "project_id": "f3fa3238-6ef0-413c-9e26-71cf68e5e0e4"
+}
