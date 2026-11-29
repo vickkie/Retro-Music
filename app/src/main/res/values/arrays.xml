@@ -62,6 +62,18 @@
         <item>1</item>
     </string-array>
 
+    <array name="pref_folder_item_info_titles">
+        <item>@string/file_size</item>
+        <item>@string/song_title</item>
+        <item>@string/artist</item>
+    </array>
+
+    <string-array name="pref_folder_item_info_values">
+        <item>file_size</item>
+        <item>title</item>
+        <item>artist</item>
+    </string-array>
+
     <string-array name="pref_general_theme_list_titles">
         <item>@string/light_theme_name</item>
         <item>@string/dark_theme_name</item>

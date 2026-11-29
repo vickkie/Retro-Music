@@ -29,7 +29,10 @@ import code.name.monkey.retromusic.extensions.getTintedDrawable
 import code.name.monkey.retromusic.glide.RetroGlideExtension
 import code.name.monkey.retromusic.glide.audiocover.AudioFileCover
 import code.name.monkey.retromusic.interfaces.ICallbacks
+import code.name.monkey.retromusic.model.Song
+import code.name.monkey.retromusic.util.FolderItemInfo
 import code.name.monkey.retromusic.util.MusicUtil
+import code.name.monkey.retromusic.util.PreferenceUtil
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.signature.MediaStoreSignature
@@ -48,6 +51,8 @@ class SongFileAdapter(
     activity, R.menu.menu_media_selection
 ), PopupTextProvider {
 
+    private var songInfo: Map<File, Song> = emptyMap()
+
     init {
         this.setHasStableIds(true)
     }
@@ -60,8 +65,9 @@ class SongFileAdapter(
         return dataSet[position].hashCode().toLong()
     }
 
-    fun swapDataSet(songFiles: List<File>) {
+    fun swapDataSet(songFiles: List<File>, songInfo: Map<File, Song> = emptyMap()) {
         this.dataSet = songFiles
+        this.songInfo = songInfo
         notifyDataSetChanged()
     }
 
@@ -91,7 +97,14 @@ class SongFileAdapter(
     }
 
     private fun getFileText(file: File): String? {
-        return if (file.isDirectory) null else readableFileSize(file.length())
+        if (file.isDirectory) return null
+        val song = songInfo[file]
+        val info = when (PreferenceUtil.folderItemInfo) {
+            FolderItemInfo.ARTIST -> song?.artistName
+            FolderItemInfo.TITLE -> song?.title
+            FolderItemInfo.FILE_SIZE -> null
+        }?.takeIf { it.isNotBlank() }
+        return info ?: readableFileSize(file.length())
     }
 
     private fun loadFileImage(file: File, holder: ViewHolder) {

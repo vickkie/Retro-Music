@@ -159,6 +159,7 @@
     <string name="faq">FAQ</string>
     <string name="favorites">Favorites</string>
     <string name="file_already_exists">File already exists</string>
+    <string name="file_size">File size</string>
     <string name="finish_last_song">Finish last song</string>
     <string name="fit">Fit</string>
     <string name="flat">Flat</string>
@@ -315,6 +316,7 @@
     <string name="pref_summary_expand_now_playing_panel">Clicking on the notification will show now playing screen instead of the home screen</string>
     <string name="pref_summary_extra_controls">Add extra controls for mini player</string>
     <string name="pref_summary_extra_song_info">Show extra Song information, such as file format, bitrate and frequency</string>
+    <string name="pref_summary_folder_item_info">Choose what the second line shows for audio files in the folder browser</string>
     <string name="pref_summary_home_banner">Show or hide the home banner</string>
     <string name="pref_summary_ignore_media_store_artwork">Can increase the album cover quality, but causes slower image loading times. Only enable this if you have problems with low resolution artworks</string>
     <string name="pref_summary_library_categories">Configure visibility and order of library categories.</string>
@@ -351,6 +353,7 @@
     <string name="pref_title_expand_now_playing_panel">Show now playing screen</string>
     <string name="pref_title_extra_controls">Extra controls</string>
     <string name="pref_title_extra_song_info">Song info</string>
+    <string name="pref_title_folder_item_info">Folder item info</string>
     <string name="pref_title_general_theme">App theme</string>
     <string name="pref_title_home_album_grid_style">Album grid</string>
     <string name="pref_title_home_artist_grid_style">Artist grid</string>
@@ -440,6 +443,7 @@
     <string name="social_stories">Share story</string>
     <string name="song">Song</string>
     <string name="song_duration">Song duration</string>
+    <string name="song_title">Song title</string>
     <string name="songs">Songs</string>
     <string name="sort_order">Sort order</string>
     <string name="sort_order_a_z">Ascending</string>

@@ -46,6 +46,7 @@ import code.name.monkey.retromusic.ENABLE_SEARCH_PLAYLIST
 import code.name.monkey.retromusic.EXPAND_NOW_PLAYING_PANEL
 import code.name.monkey.retromusic.EXTRA_SONG_INFO
 import code.name.monkey.retromusic.FILTER_SONG
+import code.name.monkey.retromusic.FOLDER_ITEM_INFO
 import code.name.monkey.retromusic.GENERAL_THEME
 import code.name.monkey.retromusic.GENRE_SORT_ORDER
 import code.name.monkey.retromusic.HOME_ALBUM_GRID_STYLE
@@ -795,6 +796,19 @@ object PreferenceUtil {
     val scrollToPlayingSong: Boolean
         get() = sharedPreferences.getBoolean(SCROLL_TO_PLAYING_SONG, true)
 
+    var folderItemInfo: FolderItemInfo
+        get() = when (
+            sharedPreferences.getStringOrDefault(
+                FOLDER_ITEM_INFO,
+                FolderItemInfo.ARTIST.name.lowercase()
+            )
+        ) {
+            FolderItemInfo.FILE_SIZE.name.lowercase() -> FolderItemInfo.FILE_SIZE
+            FolderItemInfo.TITLE.name.lowercase() -> FolderItemInfo.TITLE
+            else -> FolderItemInfo.ARTIST
+        }
+        set(value) = sharedPreferences.edit { putString(FOLDER_ITEM_INFO, value.name.lowercase()) }
+
     var lastTab: Int
         get() = sharedPreferences
             .getInt(LAST_USED_TAB, 0)
@@ -863,4 +877,8 @@ object PreferenceUtil {
 
 enum class CoverLyricsType {
     REPLACE_COVER, OVER_COVER
+}
+
+enum class FolderItemInfo {
+    FILE_SIZE, TITLE, ARTIST
 }

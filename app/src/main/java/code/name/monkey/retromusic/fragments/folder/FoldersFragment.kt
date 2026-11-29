@@ -64,6 +64,8 @@ import code.name.monkey.retromusic.misc.WrappedAsyncTaskLoader
 import code.name.monkey.retromusic.model.Song
 import code.name.monkey.retromusic.providers.BlacklistStore
 import code.name.monkey.retromusic.util.FileUtil
+import code.name.monkey.retromusic.util.FolderItemInfo
+import code.name.monkey.retromusic.util.PreferenceUtil.folderItemInfo
 import code.name.monkey.retromusic.util.PreferenceUtil.startDirectory
 import code.name.monkey.retromusic.util.PreferenceUtil.lastDirectory
 import code.name.monkey.retromusic.util.PreferenceUtil.saveLastDirectory
@@ -347,11 +349,11 @@ class FoldersFragment : AbsMainActivityFragment(R.layout.fragment_folder),
     }
 
     override fun onLoadFinished(loader: Loader<List<File>>, data: List<File>) {
-        updateAdapter(data)
+        updateAdapter(data, (loader as? AsyncFileLoader)?.songInfo.orEmpty())
     }
 
     override fun onLoaderReset(loader: Loader<List<File>>) {
-        updateAdapter(LinkedList())
+        updateAdapter(LinkedList(), emptyMap())
     }
 
     override fun onMultipleItemAction(item: MenuItem, files: ArrayList<File>) {
@@ -536,8 +538,8 @@ class FoldersFragment : AbsMainActivityFragment(R.layout.fragment_folder),
         )
     }
 
-    private fun updateAdapter(files: List<File>) {
-        adapter?.swapDataSet(files)
+    private fun updateAdapter(files: List<File>, songInfo: Map<File, Song>) {
+        adapter?.swapDataSet(files, songInfo)
         val crumb = activeCrumb
         if (crumb != null) {
             (binding.recyclerView.layoutManager as LinearLayoutManager)
@@ -579,6 +581,7 @@ class FoldersFragment : AbsMainActivityFragment(R.layout.fragment_folder),
         WrappedAsyncTaskLoader<List<File>>(foldersFragment.requireActivity()) {
         private val fragmentWeakReference: WeakReference<FoldersFragment> =
             WeakReference(foldersFragment)
+        var songInfo: Map<File, Song> = emptyMap()
 
         override fun loadInBackground(): List<File> {
             val foldersFragment = fragmentWeakReference.get()
@@ -595,8 +598,10 @@ class FoldersFragment : AbsMainActivityFragment(R.layout.fragment_folder),
                     AUDIO_FILE_FILTER
                 )
                 Collections.sort(files, foldersFragment!!.fileComparator)
+                songInfo = foldersFragment.loadSongInfo(files)
                 files
             } else {
+                songInfo = emptyMap()
                 LinkedList()
             }
         }
@@ -620,6 +625,38 @@ class FoldersFragment : AbsMainActivityFragment(R.layout.fragment_folder),
         withContext(Dispatchers.Main) {
             doOnSongsListed(songs)
         }
+    }
+
+    private fun loadSongInfo(files: List<File>): Map<File, Song> {
+        if (folderItemInfo == FolderItemInfo.FILE_SIZE) {
+            return emptyMap()
+        }
+        val appContext = context?.applicationContext ?: return emptyMap()
+        val audioFiles = files.filter { !it.isDirectory && AUDIO_FILE_FILTER.accept(it) }
+        if (audioFiles.isEmpty() || audioFiles.size >= 999) {
+            return emptyMap()
+        }
+        val songs = try {
+            FileUtil.matchFilesWithMediaStore(appContext, audioFiles)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            emptyList<Song>()
+        }
+        if (songs.isEmpty()) {
+            return emptyMap()
+        }
+        val songByPath = HashMap<String, Song>(songs.size)
+        for (song in songs) {
+            songByPath[FileUtil.safeGetCanonicalPath(File(song.data))] = song
+        }
+        val songInfo = HashMap<File, Song>(audioFiles.size)
+        for (file in audioFiles) {
+            val song = songByPath[FileUtil.safeGetCanonicalPath(file)]
+            if (song != null) {
+                songInfo[file] = song
+            }
+        }
+        return songInfo
     }
 
     override fun onStorageClicked(storage: Storage) {
