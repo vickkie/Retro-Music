@@ -129,6 +129,11 @@ open class MiniPlayerFragment : AbsMusicServiceFragment(R.layout.fragment_mini_p
         updateSongCover()
     }
 
+    override fun onMediaStoreChanged() {
+        updateSongTitle()
+        updateSongCover()
+    }
+
     override fun onPlayStateChanged() {
         updatePlayPauseDrawableState()
     }

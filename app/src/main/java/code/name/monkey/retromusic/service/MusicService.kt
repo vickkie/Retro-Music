@@ -88,6 +88,7 @@ import code.name.monkey.retromusic.model.smartplaylist.AbsSmartPlaylist
 import code.name.monkey.retromusic.providers.HistoryStore
 import code.name.monkey.retromusic.providers.MusicPlaybackQueueStore
 import code.name.monkey.retromusic.providers.SongPlayCountStore
+import code.name.monkey.retromusic.repository.SongRepository
 import code.name.monkey.retromusic.service.notification.PlayingNotification
 import code.name.monkey.retromusic.service.playback.Playback
 import code.name.monkey.retromusic.service.playback.Playback.PlaybackCallbacks
@@ -146,6 +147,7 @@ class MusicService : MediaBrowserServiceCompat(),
 
     private var mPackageValidator: PackageValidator? = null
     private val mMusicProvider = get<AutoMusicProvider>(AutoMusicProvider::class.java)
+    private val songRepository = get<SongRepository>(SongRepository::class.java)
     private lateinit var storage: PersistentStorage
     private var trackEndedByCrossfade = false
     private val serviceScope = CoroutineScope(Job() + Main)
@@ -584,8 +586,33 @@ class MusicService : MediaBrowserServiceCompat(),
         get() = playbackManager.songProgressMillis
 
     fun handleAndSendChangeInternal(what: String) {
+        if (what == MEDIA_STORE_CHANGED) {
+            serviceScope.launch(IO) {
+                val changed = refreshPlayingQueueFromMediaStore()
+                sendChangeInternal(what)
+                if (changed) {
+                    withContext(Main) {
+                        handleAndSendChangeInternal(QUEUE_CHANGED)
+                    }
+                }
+            }
+            return
+        }
         handleChangeInternal(what)
         sendChangeInternal(what)
+    }
+
+    private fun refreshPlayingQueueFromMediaStore(): Boolean {
+        if (playingQueue.isEmpty()) return false
+        var changed = false
+        for (i in playingQueue.indices) {
+            val fresh = songRepository.song(playingQueue[i].id)
+            if (fresh.id == playingQueue[i].id && playingQueue[i] != fresh) {
+                playingQueue[i] = fresh
+                changed = true
+            }
+        }
+        return changed
     }
 
     private fun initNotification() {
