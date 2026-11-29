@@ -15,6 +15,7 @@
 package code.name.monkey.retromusic.glide.artistimage
 
 import android.content.Context
+import code.name.monkey.retromusic.BuildConfig
 import code.name.monkey.retromusic.network.DeezerService
 import com.bumptech.glide.load.Options
 import com.bumptech.glide.load.model.ModelLoader
@@ -72,7 +73,11 @@ class Factory(
 
     private fun createLogInterceptor(): Interceptor {
         val interceptor = HttpLoggingInterceptor()
-        interceptor.level = HttpLoggingInterceptor.Level.BODY
+        interceptor.level = if (BuildConfig.DEBUG) {
+            HttpLoggingInterceptor.Level.BODY
+        } else {
+            HttpLoggingInterceptor.Level.NONE
+        }
         return interceptor
     }
 
