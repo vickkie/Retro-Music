@@ -17,6 +17,8 @@ package code.name.monkey.retromusic.dialogs
 
 import android.app.Dialog
 import android.content.Context
+import android.media.MediaExtractor
+import android.media.MediaFormat
 import android.media.MediaMetadataRetriever
 import android.os.Bundle
 import android.text.Spanned
@@ -25,7 +27,6 @@ import androidx.core.os.BundleCompat
 import androidx.core.os.bundleOf
 import androidx.core.text.parseAsHtml
 import androidx.fragment.app.DialogFragment
-import code.name.monkey.appthemehelper.util.VersionUtils
 import code.name.monkey.retromusic.EXTRA_SONG
 import code.name.monkey.retromusic.R
 import code.name.monkey.retromusic.databinding.DialogFileDetailsBinding
@@ -73,6 +74,7 @@ class SongDetailDialog : DialogFragment() {
                         getFileSizeString(songFile.length())
                     )
                 try {
+                    val mediaInfo = readMediaInfo(songFile.absolutePath)
 
                     if (songFile.extension.equals("opus", ignoreCase = true)) {
 
@@ -80,13 +82,6 @@ class SongDetailDialog : DialogFragment() {
                         try {
                             retriever.setDataSource(songFile.absolutePath)
 
-                            val bitrate =
-                                retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_BITRATE)
-                                    ?.toIntOrNull() ?: 0
-                            val sampleRate = if (VersionUtils.hasS()) {
-                                retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_SAMPLERATE)
-                                    ?.toIntOrNull() ?: 0
-                            } else 0
                             val duration =
                                 retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)
                                     ?.toLongOrNull() ?: 0L
@@ -101,13 +96,13 @@ class SongDetailDialog : DialogFragment() {
                             binding.bitrate.text = makeTextWithTitle(
                                 context,
                                 R.string.label_bit_rate,
-                                "${bitrate / 1000} kb/s"
+                                mediaInfo?.bitRateKbps?.let { "$it kb/s" } ?: "-"
                             )
                             binding.samplingRate.text =
                                 makeTextWithTitle(
                                     context,
                                     R.string.label_sampling_rate,
-                                    "$sampleRate Hz"
+                                    mediaInfo?.sampleRate?.let { "$it Hz" } ?: "-"
                                 )
                         } finally {
                             retriever.release()
@@ -124,16 +119,22 @@ class SongDetailDialog : DialogFragment() {
                             R.string.label_track_length,
                             MusicUtil.getReadableDurationString((audioHeader.trackLength * 1000).toLong())
                         )
+                        val bitRateKbps = audioHeader.bitRate.toIntOrNull()
+                            ?.takeIf { it > 0 }
+                            ?: mediaInfo?.bitRateKbps
+                        val sampleRate = audioHeader.sampleRate.toIntOrNull()
+                            ?.takeIf { it > 0 }
+                            ?: mediaInfo?.sampleRate
                         binding.bitrate.text = makeTextWithTitle(
                             context,
                             R.string.label_bit_rate,
-                            audioHeader.bitRate + " kb/s"
+                            bitRateKbps?.let { "$it kb/s" } ?: "-"
                         )
                         binding.samplingRate.text =
                             makeTextWithTitle(
                                 context,
                                 R.string.label_sampling_rate,
-                                audioHeader.sampleRate + " Hz"
+                                sampleRate?.let { "$it Hz" } ?: "-"
                             )
                     }
                 } catch (e: Exception) {
@@ -161,6 +162,36 @@ class SongDetailDialog : DialogFragment() {
             .setView(binding.root)
             .create()
             .colorButtons()
+    }
+
+    private data class MediaInfo(val bitRateKbps: Int?, val sampleRate: Int?)
+
+    private fun readMediaInfo(path: String): MediaInfo? {
+        val extractor = MediaExtractor()
+        return try {
+            extractor.setDataSource(path)
+            for (i in 0 until extractor.trackCount) {
+                val format = extractor.getTrackFormat(i)
+                val mime = format.getString(MediaFormat.KEY_MIME)
+                if (mime != null && mime.startsWith("audio/")) {
+                    val bitRateBps = if (format.containsKey(MediaFormat.KEY_BIT_RATE)) {
+                        format.getInteger(MediaFormat.KEY_BIT_RATE)
+                    } else null
+                    val sampleRate = if (format.containsKey(MediaFormat.KEY_SAMPLE_RATE)) {
+                        format.getInteger(MediaFormat.KEY_SAMPLE_RATE)
+                    } else null
+                    return MediaInfo(
+                        bitRateKbps = bitRateBps?.takeIf { it > 0 }?.div(1000),
+                        sampleRate = sampleRate?.takeIf { it > 0 }
+                    )
+                }
+            }
+            null
+        } catch (e: Exception) {
+            null
+        } finally {
+            extractor.release()
+        }
     }
 
     companion object {
