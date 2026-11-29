@@ -14,8 +14,14 @@ object ArtistSeparator {
 
     // A "/" only separates artists when it has whitespace around it ("A / B").
     // Without spaces it is usually part of a name, like "AC/DC" or "K/DA".
+    // "feat." and "ft." only separate when preceded by whitespace and not
+    // inside parentheses, so "Artist (ft. Artist2)" stays intact.
     private val regex = SEPARATORS.joinToString("|") {
-        if (it == "/") "\\s+/\\s+" else Regex.escape(it)
+        when (it) {
+            "/" -> "\\s+/\\s+"
+            "feat.", "ft." -> "(?<!\\()\\s+" + Regex.escape(it) + "\\s*"
+            else -> Regex.escape(it)
+        }
     }.toRegex(RegexOption.IGNORE_CASE)
 
     /**
@@ -25,6 +31,7 @@ object ArtistSeparator {
      * - `"Artist1 / Artist2"` → `["Artist1", "Artist2"]`
      * - `"AC/DC"` → `["AC/DC"]`
      * - `"Artist1 feat. Artist2"` → `["Artist1", "Artist2"]`
+     * - `"Artist (ft. Artist2)"` → `["Artist (ft. Artist2)"]`
      * - `"Artist1, Artist2, Artist3"` → `["Artist1", "Artist2", "Artist3"]`
      * 
      * @param artistString The artist name(s) to split
