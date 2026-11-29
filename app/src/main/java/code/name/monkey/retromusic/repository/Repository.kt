@@ -20,6 +20,7 @@ import androidx.lifecycle.map
 import code.name.monkey.retromusic.*
 import code.name.monkey.retromusic.db.*
 import code.name.monkey.retromusic.fragments.search.Filter
+import code.name.monkey.retromusic.helper.SortOrder
 import code.name.monkey.retromusic.model.*
 import code.name.monkey.retromusic.model.smartplaylist.NotPlayedPlaylist
 import code.name.monkey.retromusic.network.LastFMService
@@ -163,7 +164,14 @@ class RealRepository(
 
     override suspend fun fetchGenres(): List<Genre> = genreRepository.genres()
 
-    override suspend fun allSongs(): List<Song> = songRepository.songs()
+    override suspend fun allSongs(): List<Song> {
+        val songs = songRepository.songs()
+        if (PreferenceUtil.songSortOrder == SortOrder.SongSortOrder.SONG_PLAY_COUNT) {
+            val playCounts = roomRepository.playCountSongs().associate { it.id to it.playCount }
+            return songs.sortedByDescending { playCounts[it.id] ?: 0 }
+        }
+        return songs
+    }
 
     override suspend fun search(query: String?, filter: Filter): MutableList<Any> =
         searchRepository.searchAll(context, query, filter)

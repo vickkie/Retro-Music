@@ -106,6 +106,9 @@ class SortOrder {
 
             /* Song sort order composer*/
             const val COMPOSER = MediaStore.Audio.Media.COMPOSER
+
+            /* Song sort order play count (Room data, sorted in Kotlin) */
+            const val SONG_PLAY_COUNT = "play_count"
         }
     }
 

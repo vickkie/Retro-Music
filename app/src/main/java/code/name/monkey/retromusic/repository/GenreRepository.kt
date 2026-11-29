@@ -24,6 +24,7 @@ import code.name.monkey.retromusic.Constants.IS_MUSIC
 import code.name.monkey.retromusic.Constants.baseProjection
 import code.name.monkey.retromusic.extensions.getLong
 import code.name.monkey.retromusic.extensions.getStringOrNull
+import code.name.monkey.retromusic.helper.SortOrder
 import code.name.monkey.retromusic.model.Genre
 import code.name.monkey.retromusic.model.Song
 import code.name.monkey.retromusic.util.PreferenceUtil
@@ -128,7 +129,11 @@ class RealGenreRepository(
                 baseProjection,
                 IS_MUSIC,
                 null,
-                PreferenceUtil.songSortOrder
+                if (PreferenceUtil.songSortOrder == SortOrder.SongSortOrder.SONG_PLAY_COUNT) {
+                    MediaStore.Audio.Media.DEFAULT_SORT_ORDER
+                } else {
+                    PreferenceUtil.songSortOrder
+                }
             )
         } catch (e: SecurityException) {
             return null

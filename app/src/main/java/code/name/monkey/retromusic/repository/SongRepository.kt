@@ -205,13 +205,18 @@ class RealSongRepository(private val context: Context) : SongRepository {
         } else {
             Media.EXTERNAL_CONTENT_URI
         }
+        val safeSortOrder = if (sortOrder == SortOrder.SongSortOrder.SONG_PLAY_COUNT) {
+            MediaStore.Audio.Media.DEFAULT_SORT_ORDER
+        } else {
+            sortOrder
+        }
         return try {
             context.contentResolver.query(
                 uri,
                 baseProjection,
                 selectionFinal,
                 selectionValuesFinal,
-                sortOrder
+                safeSortOrder
             )
         } catch (ex: SecurityException) {
             return null
