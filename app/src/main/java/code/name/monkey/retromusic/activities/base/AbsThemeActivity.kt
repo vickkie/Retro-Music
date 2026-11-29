@@ -48,6 +48,9 @@ abstract class AbsThemeActivity : ATHToolbarActivity(), Runnable {
         updateTheme()
         hideStatusBar()
         super.onCreate(savedInstanceState)
+        if (PreferenceUtil.isCustomFont) {
+            getTheme().applyStyle(R.style.FontThemeOverlay, true)
+        }
         setEdgeToEdgeOrImmersive()
         maybeSetScreenOn()
         maybeShowWhenLocked()
@@ -62,10 +65,6 @@ abstract class AbsThemeActivity : ATHToolbarActivity(), Runnable {
         setTheme(getThemeResValue())
         if (PreferenceUtil.materialYou) {
             setDefaultNightMode(getNightMode())
-        }
-
-        if (PreferenceUtil.isCustomFont) {
-            setTheme(R.style.FontThemeOverlay)
         }
     }
 
