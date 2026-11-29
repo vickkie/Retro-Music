@@ -271,10 +271,8 @@ class LibraryViewModel(
     }
 
     fun playCountSongs(): LiveData<List<Song>> {
-        if (playCountSongsData.value == null) {
-            viewModelScope.launch(IO) {
-                fetchPlayCountSongs()
-            }
+        viewModelScope.launch(IO) {
+            fetchPlayCountSongs()
         }
         return playCountSongsData
     }
