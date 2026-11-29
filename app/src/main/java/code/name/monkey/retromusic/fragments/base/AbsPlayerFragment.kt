@@ -196,11 +196,6 @@ abstract class AbsPlayerFragment(@LayoutRes layout: Int) : AbsMusicServiceFragme
                 return true
             }
 
-            R.id.action_show_lyrics -> {
-                goToLyrics(requireActivity())
-                return true
-            }
-
             R.id.action_equalizer -> {
                 NavigationUtil.openEqualizer(requireActivity())
                 return true
