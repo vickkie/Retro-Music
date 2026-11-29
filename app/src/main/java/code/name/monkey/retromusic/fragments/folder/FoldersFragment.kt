@@ -433,6 +433,10 @@ class FoldersFragment : AbsMainActivityFragment(R.layout.fragment_folder),
         // fragment resumes while a song is playing.
     }
 
+    override fun onPlayingMetaChanged() {
+        adapter?.notifyDataSetChanged()
+    }
+
     private fun checkForMargins() {
         if (mainActivity.isBottomNavVisible) {
             binding.recyclerView.updateLayoutParams<ViewGroup.MarginLayoutParams> {

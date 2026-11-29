@@ -15,19 +15,24 @@
 package code.name.monkey.retromusic.adapter
 
 import android.graphics.PorterDuff
+import android.graphics.Typeface
+import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import code.name.monkey.appthemehelper.util.ATHUtil
 import code.name.monkey.retromusic.R
 import code.name.monkey.retromusic.adapter.base.AbsMultiSelectAdapter
 import code.name.monkey.retromusic.adapter.base.MediaEntryViewHolder
+import code.name.monkey.retromusic.extensions.accentColor
 import code.name.monkey.retromusic.extensions.getTintedDrawable
 import code.name.monkey.retromusic.glide.RetroGlideExtension
 import code.name.monkey.retromusic.glide.audiocover.AudioFileCover
+import code.name.monkey.retromusic.helper.MusicPlayerRemote
 import code.name.monkey.retromusic.interfaces.ICallbacks
 import code.name.monkey.retromusic.model.Song
 import code.name.monkey.retromusic.util.FolderItemInfo
@@ -89,6 +94,35 @@ class SongFileAdapter(
 
         if (holder.image != null) {
             loadFileImage(file, holder)
+        }
+        updatePlayingState(holder, file)
+    }
+
+    private fun updatePlayingState(holder: ViewHolder, file: File) {
+        val isPlaying = !file.isDirectory &&
+            MusicPlayerRemote.currentSong.id != -1L &&
+            (songInfo[file]?.id == MusicPlayerRemote.currentSong.id ||
+                file.path == MusicPlayerRemote.currentSong.data)
+        if (isPlaying) {
+            val accent = holder.title?.context?.accentColor()
+            accent?.let {
+                holder.title?.setTextColor(it.toInt())
+                holder.text?.setTextColor(it.toInt())
+            }
+            holder.title?.setTypeface(null, Typeface.BOLD)
+            holder.text?.setTypeface(null, Typeface.BOLD)
+        } else {
+            val outValue = TypedValue()
+            activity.theme.resolveAttribute(android.R.attr.textColorPrimary, outValue, true)
+            val normalColor = if (outValue.resourceId != 0) {
+                ContextCompat.getColor(activity, outValue.resourceId)
+            } else {
+                outValue.data
+            }
+            holder.title?.setTextColor(normalColor)
+            holder.text?.setTextColor(normalColor)
+            holder.title?.setTypeface(null, Typeface.NORMAL)
+            holder.text?.setTypeface(null, Typeface.NORMAL)
         }
     }
 
