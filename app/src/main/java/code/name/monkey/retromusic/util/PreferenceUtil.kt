@@ -346,7 +346,7 @@ object PreferenceUtil {
 
     private val isBlackMode
         get() = sharedPreferences.getBoolean(
-            BLACK_THEME, false
+            BLACK_THEME, true
         )
 
     val isExtraControls
@@ -356,7 +356,7 @@ object PreferenceUtil {
 
     val isHomeBanner
         get() = sharedPreferences.getBoolean(
-            TOGGLE_HOME_BANNER, false
+            TOGGLE_HOME_BANNER, true
         )
 
     val isScreenOnEnabled get() = sharedPreferences.getBoolean(KEEP_SCREEN_ON, false)
