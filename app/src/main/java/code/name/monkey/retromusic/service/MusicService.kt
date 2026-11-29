@@ -1199,27 +1199,32 @@ class MusicService : MediaBrowserServiceCompat(),
         if (playingNotification != null && currentSong.id != -1L) {
             if (isForeground && !isPlaying) {
                 // This makes the notification dismissible
-                // We can't call stopForeground(false) on A12 though, which may result in crashes
-                // when we call startForeground after that e.g. when Alarm goes off,
-                if (!VersionUtils.hasS()) {
-                    ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_DETACH)
-                    isForeground = false
-                }
+                ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_DETACH)
+                isForeground = false
             }
             if (!isForeground && isPlaying) {
-                // Specify that this is a media service, if supported.
-                if (VersionUtils.hasQ()) {
-                    startForeground(
-                        PlayingNotification.NOTIFICATION_ID, playingNotification!!.build(),
-                        ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
-                    )
-                } else {
-                    startForeground(
-                        PlayingNotification.NOTIFICATION_ID,
-                        playingNotification!!.build()
+                try {
+                    // Specify that this is a media service, if supported.
+                    if (VersionUtils.hasQ()) {
+                        startForeground(
+                            PlayingNotification.NOTIFICATION_ID, playingNotification!!.build(),
+                            ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
+                        )
+                    } else {
+                        startForeground(
+                            PlayingNotification.NOTIFICATION_ID,
+                            playingNotification!!.build()
+                        )
+                    }
+                    isForeground = true
+                } catch (e: Exception) {
+                    // Android 12+ can refuse startForeground while the app is in the
+                    // background; keep the media controls as a normal notification.
+                    Log.w(TAG, "startForeground failed, posting notification instead", e)
+                    notificationManager?.notify(
+                        PlayingNotification.NOTIFICATION_ID, playingNotification!!.build()
                     )
                 }
-                isForeground = true
             } else {
                 // If we are already in foreground just update the notification
                 notificationManager?.notify(
