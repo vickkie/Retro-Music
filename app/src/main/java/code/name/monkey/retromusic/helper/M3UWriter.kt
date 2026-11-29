@@ -46,7 +46,11 @@ object M3UWriter : M3UConstants {
 
     @JvmStatic
     @Throws(IOException::class)
-    fun writeIO(dir: File, playlistWithSongs: PlaylistWithSongs): File {
+    fun writeIO(
+        dir: File,
+        playlistWithSongs: PlaylistWithSongs,
+        relativePaths: Boolean = false
+    ): File {
         if (!dir.exists()) dir.mkdirs()
         val fileName = "${playlistWithSongs.playlistEntity.playlistName}.${M3UConstants.EXTENSION}"
         val file = File(dir, fileName)
@@ -54,35 +58,68 @@ object M3UWriter : M3UConstants {
             it.songPrimaryKey
         }.toSongs()
         if (songs.isNotEmpty()) {
-            BufferedWriter(FileWriter(file)).use { bw->
-                bw.write(M3UConstants.HEADER)
-                songs.forEach {
-                    bw.newLine()
-                    bw.write(M3UConstants.ENTRY + it.duration + M3UConstants.DURATION_SEPARATOR + it.artistName + " - " + it.title)
-                    bw.newLine()
-                    bw.write(it.data)
-                }
+            BufferedWriter(FileWriter(file)).use { bw ->
+                writeSongs(bw, songs, relativePaths)
             }
         }
         return file
     }
 
-    fun writeIO(outputStream: OutputStream, playlistWithSongs: PlaylistWithSongs) {
+    fun writeIO(
+        outputStream: OutputStream,
+        playlistWithSongs: PlaylistWithSongs,
+        relativePaths: Boolean = false
+    ) {
         val songs: List<Song> = playlistWithSongs.songs.sortedBy {
             it.songPrimaryKey
         }.toSongs()
         if (songs.isNotEmpty()) {
             outputStream.use { os ->
-                os.bufferedWriter().use { bw->
-                    bw.write(M3UConstants.HEADER)
-                    songs.forEach {
-                        bw.newLine()
-                        bw.write(M3UConstants.ENTRY + it.duration + M3UConstants.DURATION_SEPARATOR + it.artistName + " - " + it.title)
-                        bw.newLine()
-                        bw.write(it.data)
-                    }
+                os.bufferedWriter().use { bw ->
+                    writeSongs(bw, songs, relativePaths)
                 }
             }
         }
+    }
+
+    private fun writeSongs(
+        bw: BufferedWriter,
+        songs: List<Song>,
+        relativePaths: Boolean
+    ) {
+        val baseDir = if (relativePaths) commonBaseDir(songs) else null
+        bw.write(M3UConstants.HEADER)
+        songs.forEach {
+            bw.newLine()
+            bw.write(M3UConstants.ENTRY + it.duration + M3UConstants.DURATION_SEPARATOR + it.artistName + " - " + it.title)
+            bw.newLine()
+            bw.write(songEntryPath(it, baseDir))
+        }
+    }
+
+    private fun songEntryPath(song: Song, baseDir: File?): String {
+        if (baseDir == null) return song.data
+        val prefix = baseDir.path + File.separator
+        return if (song.data.startsWith(prefix)) {
+            song.data.substring(prefix.length)
+        } else {
+            song.data
+        }
+    }
+
+    private fun commonBaseDir(songs: List<Song>): File? {
+        val dirs = songs.mapNotNull { File(it.data).parentFile }.distinct()
+        if (dirs.isEmpty()) return null
+        var base = dirs.first()
+        for (dir in dirs.drop(1)) {
+            while (base != null &&
+                dir.path != base.path &&
+                !dir.path.startsWith(base.path + File.separator)
+            ) {
+                base = base.parentFile
+            }
+            if (base == null) return null
+        }
+        return base
     }
 }

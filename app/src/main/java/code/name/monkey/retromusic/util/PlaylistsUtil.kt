@@ -20,9 +20,12 @@ import java.io.IOException
 
 object PlaylistsUtil {
     @Throws(IOException::class)
-    fun savePlaylistWithSongs(playlist: PlaylistWithSongs?): File {
+    fun savePlaylistWithSongs(
+        playlist: PlaylistWithSongs?,
+        relativePaths: Boolean = false
+    ): File {
         return writeIO(
-            File(getExternalStorageDirectory(), "Playlists"), playlist!!
+            File(getExternalStorageDirectory(), "Playlists"), playlist!!, relativePaths
         )
     }
 }
