@@ -91,6 +91,7 @@ class DetailListFragment : AbsMainActivityFragment(R.layout.fragment_playlist_de
             }
             LAST_ADDED_PLAYLIST -> lastAddedSongs()
             TOP_PLAYED_PLAYLIST -> topPlayed()
+            UNPLAYED_PLAYLIST -> unplayedSongs()
         }
 
         binding.appBarLayout.statusBarForeground =
@@ -127,6 +128,23 @@ class DetailListFragment : AbsMainActivityFragment(R.layout.fragment_playlist_de
         }
         libraryViewModel.playCountSongs().observe(viewLifecycleOwner) { songs ->
             songAdapter.swapDataSet(songs)
+        }
+    }
+
+    private fun unplayedSongs() {
+        binding.toolbar.setTitle(R.string.unplayed_songs)
+        val songAdapter = ShuffleButtonSongAdapter(
+            requireActivity(),
+            mutableListOf(),
+            R.layout.item_list
+        )
+        binding.recyclerView.apply {
+            adapter = songAdapter
+            layoutManager = linearLayoutManager()
+        }
+        libraryViewModel.unplayedSongs().observe(viewLifecycleOwner) { songs ->
+            songAdapter.swapDataSet(songs)
+            binding.empty.isVisible = songs.isEmpty()
         }
     }
 

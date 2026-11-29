@@ -22,6 +22,7 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
 import code.name.monkey.retromusic.EXTRA_PLAYLIST_ID
 import code.name.monkey.retromusic.R
+import code.name.monkey.retromusic.UNPLAYED_PLAYLIST
 import code.name.monkey.retromusic.adapter.playlist.PlaylistAdapter
 import code.name.monkey.retromusic.db.PlaylistWithSongs
 import code.name.monkey.retromusic.extensions.setUpMediaRouteButton
@@ -80,6 +81,7 @@ class PlaylistsFragment :
         menu.removeItem(R.id.action_layout_type)
         menu.add(0, R.id.action_add_to_playlist, 0, R.string.new_playlist_title)
         menu.add(0, R.id.action_import_playlist, 0, R.string.import_playlist)
+        menu.add(0, R.id.action_unplayed_songs, 0, R.string.unplayed_songs)
         menu.findItem(R.id.action_settings).setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
         setUpSortOrderMenu(menu.findItem(R.id.action_sort_order).subMenu!!)
         MenuCompat.setGroupDividerEnabled(menu, true)
@@ -92,6 +94,13 @@ class PlaylistsFragment :
             return true
         }
         if (handleSortOrderMenuItem(item)) {
+            return true
+        }
+        if (item.itemId == R.id.action_unplayed_songs) {
+            findNavController().navigate(
+                R.id.detailListFragment,
+                bundleOf("type" to UNPLAYED_PLAYLIST)
+            )
             return true
         }
         return super.onMenuItemSelected(item)
