@@ -44,11 +44,11 @@ class AudioFader {
             playback: Playback,
             fadeIn: Boolean, /* fadeIn -> true  fadeOut -> false*/
             callback: Runnable? = null, /* Code to run when Animator Ends*/
-        ) {
+        ): Animator? {
             val duration = PreferenceUtil.audioFadeDuration.toLong()
             if (duration == 0L) {
                 callback?.run()
-                return
+                return null
             }
             val startValue = if (fadeIn) 0f else 1.0f
             val endValue = if (fadeIn) 1.0f else 0f
@@ -61,6 +61,7 @@ class AudioFader {
                 callback?.run()
             }
             animator.start()
+            return animator
         }
     }
 }

@@ -1,5 +1,6 @@
 package code.name.monkey.retromusic.service
 
+import android.animation.Animator
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -20,22 +21,30 @@ abstract class AudioManagerPlayback(val context: Context) : Playback {
 
     private val audioManager: AudioManager? = context.getSystemService()
     private var isPausedByTransientLossOfFocus = false
+    private var focusFadeAnimator: Animator? = null
     private val audioFocusListener = AudioManager.OnAudioFocusChangeListener { focusChange ->
         when (focusChange) {
             AudioManager.AUDIOFOCUS_GAIN -> {
-                if (!isPlaying && isPausedByTransientLossOfFocus) {
+                focusFadeAnimator?.cancel()
+                focusFadeAnimator = null
+                val resumePlayback = isPausedByTransientLossOfFocus && !isPlaying
+                isPausedByTransientLossOfFocus = false
+                if (resumePlayback) {
                     start()
                     callbacks?.onPlayStateChanged()
-                    isPausedByTransientLossOfFocus = false
+                    focusFadeAnimator = AudioFader.startFadeAnimator(this, true) {
+                        focusFadeAnimator = null
+                        setVolume(Volume.NORMAL)
+                    }
+                } else {
+                    setVolume(Volume.NORMAL)
                 }
-                setVolume(Volume.NORMAL)
             }
 
             AudioManager.AUDIOFOCUS_LOSS -> {
                 // Lost focus for an unbounded amount of time: stop playback and release media playback
                 if (!isAudioFocusEnabled) {
-                    pause()
-                    callbacks?.onPlayStateChanged()
+                    fadeOutOnFocusLoss()
                 }
             }
 
@@ -44,8 +53,7 @@ abstract class AudioManagerPlayback(val context: Context) : Playback {
                 // playback. We don't release the media playback because playback
                 // is likely to resume
                 val wasPlaying = isPlaying
-                pause()
-                callbacks?.onPlayStateChanged()
+                fadeOutOnFocusLoss()
                 isPausedByTransientLossOfFocus = wasPlaying
             }
 
@@ -103,6 +111,15 @@ abstract class AudioManagerPlayback(val context: Context) : Playback {
         }
     }
 
+    private fun fadeOutOnFocusLoss() {
+        focusFadeAnimator?.cancel()
+        focusFadeAnimator = AudioFader.startFadeAnimator(this, false) {
+            focusFadeAnimator = null
+            pause()
+            callbacks?.onPlayStateChanged()
+        }
+    }
+
     protected fun requestFocus(): Boolean {
         return AudioManagerCompat.requestAudioFocus(
             audioManager!!,
@@ -125,12 +142,16 @@ abstract class AudioManagerPlayback(val context: Context) : Playback {
 
     @CallSuper
     override fun stop() {
+        focusFadeAnimator?.cancel()
+        focusFadeAnimator = null
         abandonFocus()
         unregisterBecomingNoisyReceiver()
     }
 
     @CallSuper
     override fun pause(): Boolean {
+        focusFadeAnimator?.cancel()
+        focusFadeAnimator = null
         unregisterBecomingNoisyReceiver()
         return true
     }
