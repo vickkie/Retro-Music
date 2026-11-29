@@ -29,6 +29,7 @@ import androidx.annotation.LayoutRes
 import androidx.core.view.isVisible
 import androidx.fragment.app.commit
 import androidx.fragment.app.replace
+import androidx.lifecycle.lifecycleScope
 import code.name.monkey.retromusic.R
 import code.name.monkey.retromusic.extensions.whichFragment
 import code.name.monkey.retromusic.fragments.MusicSeekSkipTouchListener
@@ -40,6 +41,9 @@ import code.name.monkey.retromusic.util.MusicUtil
 import code.name.monkey.retromusic.util.PreferenceUtil
 import code.name.monkey.retromusic.util.color.MediaNotificationProcessor
 import com.google.android.material.slider.Slider
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Created by hemanths on 24/09/17.
@@ -101,6 +105,20 @@ abstract class AbsPlayerControlsFragment(@LayoutRes layout: Int) : AbsMusicServi
         }
         songTotalTime?.text = MusicUtil.getReadableDurationString(total.toLong())
         songCurrentProgress?.text = MusicUtil.getReadableDurationString(progress.toLong())
+    }
+
+    protected fun goToArtist(artistName: String?) {
+        val artistActivity = activity ?: return
+        if (artistName.isNullOrBlank()) {
+            goToArtist(artistActivity)
+            return
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            val artistId = withContext(Dispatchers.IO) {
+                MusicPlayerRemote.artistIdByName(artistName)
+            } ?: MusicPlayerRemote.currentSong.artistId
+            goToArtist(artistActivity, artistId)
+        }
     }
 
     private fun setUpProgressSlider() {

@@ -92,21 +92,12 @@ class MD3PlaybackControlsFragment :
             MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.go_to_artist)
                 .setItems(artistNames.toTypedArray()) { _, which ->
-                    // TODO: Navigate to artist details when artistByName() is implemented
-                    android.widget.Toast.makeText(
-                        requireContext(),
-                        getString(R.string.go_to_artist) + ": ${artistNames[which]}",
-                        android.widget.Toast.LENGTH_SHORT
-                    ).show()
+                    goToArtist(artistNames[which])
                 }
                 .show()
         } else if (artistNames.isNotEmpty()) {
             // Single artist - direct action
-            android.widget.Toast.makeText(
-                requireContext(),
-                getString(R.string.go_to_artist) + ": ${artistNames[0]}",
-                android.widget.Toast.LENGTH_SHORT
-            ).show()
+            goToArtist(artistNames[0])
         }
     }
 

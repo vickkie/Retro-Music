@@ -26,6 +26,7 @@ import androidx.core.content.ContextCompat
 import code.name.monkey.retromusic.R
 import code.name.monkey.retromusic.extensions.showToast
 import code.name.monkey.retromusic.model.Song
+import code.name.monkey.retromusic.repository.ArtistRepository
 import code.name.monkey.retromusic.repository.SongRepository
 import code.name.monkey.retromusic.service.CastPlayer
 import code.name.monkey.retromusic.service.MusicService
@@ -44,6 +45,7 @@ object MusicPlayerRemote : KoinComponent {
     var musicService: MusicService? = null
 
     private val songRepository by inject<SongRepository>()
+    private val artistRepository by inject<ArtistRepository>()
 
     @JvmStatic
     val isPlaying: Boolean
@@ -59,6 +61,14 @@ object MusicPlayerRemote : KoinComponent {
         get() = if (musicService != null) {
             musicService!!.currentSong
         } else Song.emptySong
+
+    fun artistIdByName(name: String): Long? {
+        val trimmed = name.trim()
+        if (trimmed.isEmpty()) return null
+        return artistRepository.artists(trimmed)
+            .firstOrNull { it.name.trim().equals(trimmed, ignoreCase = true) }
+            ?.id
+    }
 
     val nextSong: Song?
         get() = if (musicService != null) {
