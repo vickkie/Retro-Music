@@ -270,6 +270,9 @@ abstract class AbsArtistDetailsFragment : AbsMainActivityFragment(R.layout.fragm
                 lifecycleScope.launch {
                     CustomArtistImageUtil.getInstance(requireContext())
                         .resetCustomArtistImage(artist)
+                    if (_binding != null) {
+                        loadArtistImage(artist)
+                    }
                     detailsViewModel.refreshArtistInfo()
                 }
                 forceDownload = true
@@ -388,6 +391,9 @@ abstract class AbsArtistDetailsFragment : AbsMainActivityFragment(R.layout.fragm
                     CustomArtistImageUtil.getInstance(requireContext())
                         .setCustomArtistImage(artist, uri)
 
+                    if (_binding != null) {
+                        loadArtistImage(artist)
+                    }
                     detailsViewModel.refreshArtistInfo()
                 }
             }
