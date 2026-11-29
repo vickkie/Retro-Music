@@ -19,6 +19,7 @@
     <item name="action_playlist_sort_order" type="id" />
     <item name="action_album_artist" type="id" />
     <item name="action_sort_order" type="id" />
+    <item name="action_unplayed_songs" type="id" />
     <item name="action_song_sort_order_artist" type="id" />
     <item name="action_song_sort_order_album_artist" type="id" />
     <item name="action_song_sort_order_album" type="id" />
@@ -27,6 +28,7 @@
     <item name="action_song_sort_order_composer" type="id" />
     <item name="action_song_sort_order_date_modified" type="id" />
     <item name="action_song_sort_order_play_count" type="id" />
+    <item name="action_song_sort_order_track" type="id" />
     <item name="action_multi_select_adapter_check_all" type="id" />
     <item name="action_go_to_start_directory" type="id" />
 </resources>

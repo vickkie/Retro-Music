@@ -14,20 +14,34 @@
  */
 package code.name.monkey.retromusic.fragments.settings
 
+import android.media.MediaScannerConnection
 import android.os.Bundle
+import android.os.Environment
 import android.view.View
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
+import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
 import code.name.monkey.appthemehelper.common.prefs.supportv7.ATEListPreference
 import code.name.monkey.retromusic.LANGUAGE_NAME
 import code.name.monkey.retromusic.LAST_ADDED_CUTOFF
 import code.name.monkey.retromusic.R
+import code.name.monkey.retromusic.SCAN_MUSIC_LIBRARY
 import code.name.monkey.retromusic.extensions.installLanguageAndRecreate
 import code.name.monkey.retromusic.fragments.LibraryViewModel
 import code.name.monkey.retromusic.fragments.ReloadType.HomeSections
+import code.name.monkey.retromusic.fragments.folder.FoldersFragment
+import code.name.monkey.retromusic.fragments.folder.ScanViewModel
+import code.name.monkey.retromusic.helper.ScanMusicBottomSheet
+import code.name.monkey.retromusic.misc.FolderMediaScannerCompletionListener
+import code.name.monkey.retromusic.util.FileUtil
 import code.name.monkey.retromusic.util.PreferenceUtil
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.koin.androidx.viewmodel.ext.android.activityViewModel
+import java.io.File
 
 /**
  * @author Hemanth S (h4h13).
@@ -35,6 +49,7 @@ import org.koin.androidx.viewmodel.ext.android.activityViewModel
 
 class OtherSettingsFragment : AbsSettingsFragment() {
     private val libraryViewModel by activityViewModel<LibraryViewModel>()
+    private val scanViewModel: ScanViewModel by activityViewModels()
 
     override fun invalidateSettings() {
         val languagePreference: ATEListPreference? = findPreference(LANGUAGE_NAME)
@@ -58,6 +73,11 @@ class OtherSettingsFragment : AbsSettingsFragment() {
             libraryViewModel.forceReload(HomeSections)
             true
         }
+        findPreference<Preference>(SCAN_MUSIC_LIBRARY)
+            ?.setOnPreferenceClickListener {
+                startMusicLibraryScan()
+                true
+            }
         val languagePreference: Preference? = findPreference(LANGUAGE_NAME)
         languagePreference?.setOnPreferenceChangeListener { prefs, newValue ->
             setSummary(prefs, newValue)
@@ -75,5 +95,52 @@ class OtherSettingsFragment : AbsSettingsFragment() {
             }
             true
         }
+    }
+
+    private fun startMusicLibraryScan() {
+        val musicDir = Environment.getExternalStoragePublicDirectory(
+            Environment.DIRECTORY_MUSIC
+        )
+        val target = if (musicDir != null && musicDir.isDirectory) {
+            musicDir
+        } else {
+            Environment.getExternalStorageDirectory()
+        }
+        val sheet = ScanMusicBottomSheet.newInstance(target)
+        sheet.listener = object : ScanMusicBottomSheet.ScanMusicStartListener {
+            override fun onMusicScanStart(fileToScan: File) {
+                scanViewModel.notifyScanStarted()
+                lifecycleScope.launch {
+                    val paths = withContext(Dispatchers.IO) {
+                        val all = linkedSetOf<String>()
+                        all.addAll(libraryViewModel.allSongPaths())
+                        if (musicDir != null && musicDir.isDirectory) {
+                            FileUtil.listFilesDeep(
+                                musicDir,
+                                FoldersFragment.AUDIO_FILE_FILTER
+                            ).forEach { all.add(FileUtil.safeGetCanonicalPath(it)) }
+                        }
+                        all.filterNotNull().toTypedArray()
+                    }
+                    if (paths.isEmpty()) {
+                        scanViewModel.notifyScanFinishedSuccessfully(
+                            getString(R.string.scan_complete, 0)
+                        )
+                        return@launch
+                    }
+                    MediaScannerConnection.scanFile(
+                        requireContext().applicationContext,
+                        paths,
+                        null,
+                        FolderMediaScannerCompletionListener(
+                            requireContext().applicationContext,
+                            paths.toList(),
+                            scanViewModel
+                        )
+                    )
+                }
+            }
+        }
+        sheet.show(childFragmentManager, "ScanMusicBottomSheet")
     }
 }

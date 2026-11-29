@@ -111,6 +111,9 @@ class LibraryViewModel(
         songs.postValue(repository.allSongs())
     }
 
+    suspend fun allSongPaths(): List<String> =
+        repository.allSongs().map { it.data }
+
     private suspend fun fetchAlbums() {
         albums.postValue(repository.fetchAlbums())
     }
@@ -275,6 +278,11 @@ class LibraryViewModel(
             fetchPlayCountSongs()
         }
         return playCountSongsData
+    }
+
+    fun unplayedSongs(): LiveData<List<Song>> = liveData(IO) {
+        val playedIds = repository.playCountSongs().map { it.id }.toSet()
+        emit(repository.allSongs().filter { it.id !in playedIds })
     }
 
     private suspend fun fetchPlayCountSongs() {

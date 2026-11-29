@@ -16,6 +16,13 @@
         android:summary="@string/pref_summary_whitelist"
         android:title="@string/pref_title_whitelist" />
 
+    <code.name.monkey.appthemehelper.common.prefs.supportv7.ATEPreference
+        android:key="scan_music_library"
+        android:layout="@layout/list_item_view"
+        android:summary="@string/pref_scan_music_library_summary"
+        android:title="@string/pref_title_scan_music_library"
+        app:icon="@drawable/ic_refresh" />
+
     <code.name.monkey.appthemehelper.common.prefs.supportv7.ATEPreferenceCategory
         android:layout="@layout/preference_category_title"
         android:title="@string/pref_header_playlists">
