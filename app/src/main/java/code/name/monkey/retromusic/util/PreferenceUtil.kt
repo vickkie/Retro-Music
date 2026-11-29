@@ -84,6 +84,7 @@ import code.name.monkey.retromusic.SAF_SDCARD_URI
 import code.name.monkey.retromusic.SAVE_LAST_DIRECTORY
 import code.name.monkey.retromusic.SCREEN_ON_LYRICS
 import code.name.monkey.retromusic.SCROLL_TO_PLAYING_SONG
+import code.name.monkey.retromusic.SHOW_FILE_NAME
 import code.name.monkey.retromusic.SHOW_LYRICS
 import code.name.monkey.retromusic.SHOW_WHEN_LOCKED
 import code.name.monkey.retromusic.SLEEP_TIMER_FINISH_SONG
@@ -260,6 +261,10 @@ object PreferenceUtil {
             ArtistSongSortOrder.SONG_A_Z
         )
         set(value) = sharedPreferences.edit { putString(ARTIST_DETAIL_SONG_SORT_ORDER, value) }
+
+    var showFileName
+        get() = sharedPreferences.getBoolean(SHOW_FILE_NAME, false)
+        set(value) = sharedPreferences.edit { putBoolean(SHOW_FILE_NAME, value) }
 
     var songSortOrder
         get() = sharedPreferences.getStringOrDefault(

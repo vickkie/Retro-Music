@@ -230,6 +230,13 @@ class SongsFragment : AbsRecyclerViewCustomGridSizeFragment<SongAdapter, GridLay
             R.string.my_top_tracks
         ).isChecked =
             currentSortOrder == SongSortOrder.SONG_PLAY_COUNT
+        sortOrderMenu.add(
+            0,
+            R.id.action_song_sort_order_track,
+            10,
+            R.string.sort_order_track_number
+        ).isChecked =
+            currentSortOrder == SongSortOrder.SONG_TRACK_NUMBER
 
         sortOrderMenu.setGroupCheckable(0, true, true)
     }
@@ -306,6 +313,7 @@ class SongsFragment : AbsRecyclerViewCustomGridSizeFragment<SongAdapter, GridLay
             R.id.action_song_sort_order_composer -> SongSortOrder.COMPOSER
             R.id.action_song_sort_order_date_modified -> SongSortOrder.SONG_DATE_MODIFIED
             R.id.action_song_sort_order_play_count -> SongSortOrder.SONG_PLAY_COUNT
+            R.id.action_song_sort_order_track -> SongSortOrder.SONG_TRACK_NUMBER
             else -> PreferenceUtil.songSortOrder
         }
         if (sortOrder != PreferenceUtil.songSortOrder) {

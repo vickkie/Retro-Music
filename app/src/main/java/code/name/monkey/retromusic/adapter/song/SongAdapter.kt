@@ -49,6 +49,7 @@ import code.name.monkey.retromusic.util.RetroUtil
 import code.name.monkey.retromusic.util.color.MediaNotificationProcessor
 import com.bumptech.glide.Glide
 import me.zhanghai.android.fastscroll.PopupTextProvider
+import java.io.File
 
 /**
  * Created by hemanths on 13/08/17.
@@ -160,7 +161,11 @@ open class SongAdapter(
     }
 
     private fun getSongTitle(song: Song): String {
-        return song.title
+        return if (PreferenceUtil.showFileName) {
+            File(song.data).nameWithoutExtension
+        } else {
+            song.title
+        }
     }
 
     private fun getSongText(song: Song): String {
